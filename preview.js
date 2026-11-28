@@ -64,9 +64,12 @@ function humanizeSlug(slug) {
     .slice(0, 160);
 }
 
-function screenshotUrl(url) {
-  // WordPress mshots — works for Alibaba when microlink is blocked
-  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=400`;
+function screenshotCandidates(url) {
+  // Fallbacks when marketplace blocks og:image scrapers (esp. Alibaba)
+  return [
+    `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=400`,
+    `https://image.thum.io/get/noanimate/width/400/crop/300/${url}`,
+  ];
 }
 
 function pickImage(meta) {
@@ -219,7 +222,7 @@ export async function fetchProductPreview(rawUrl) {
 
   // 3) screenshot fallback (esp. Alibaba)
   if (!image) {
-    image = screenshotUrl(url);
+    image = screenshotCandidates(url)[0];
     if (source === "url") source = "screenshot";
   }
 

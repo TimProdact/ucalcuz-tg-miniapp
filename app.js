@@ -1,5 +1,5 @@
-import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js";
-import { fetchProductPreview } from "./preview.js";
+import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129a";
+import { fetchProductPreview } from "./preview.js?v=20261129a";
 
 const tg = window.Telegram?.WebApp;
 
@@ -335,15 +335,29 @@ async function copyCalc() {
   }
 }
 
-function showPreview({ title, image, hint }) {
+function showPreview({ title, image, hint, url }) {
   els.ogTitle.textContent = title || "Товар";
   if (els.ogHint) els.ogHint.textContent = hint || "";
   if (image) {
-    els.ogImage.src = image;
-    els.ogImage.style.display = "";
-    els.ogImage.onerror = () => {
-      els.ogImage.style.display = "none";
+    const fallbacks = [];
+    if (url) {
+      fallbacks.push(
+        `https://image.thum.io/get/noanimate/width/400/crop/300/${url}`,
+        `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=400`,
+      );
+    }
+    let attempt = 0;
+    const tryImage = (src) => {
+      els.ogImage.style.display = "";
+      els.ogImage.onerror = () => {
+        attempt += 1;
+        const next = fallbacks.find((u) => u !== src && attempt <= fallbacks.length);
+        if (next && attempt <= 2) tryImage(next);
+        else els.ogImage.style.display = "none";
+      };
+      els.ogImage.src = src;
     };
+    tryImage(image);
   } else {
     els.ogImage.removeAttribute("src");
     els.ogImage.style.display = "none";
