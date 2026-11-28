@@ -8,7 +8,7 @@
     />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fafafa" />
-    <title>Landed Calc</title>
+    <title>Unit Economics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,84 +21,173 @@
   <body>
     <header>
       <h1>Unit Economics</h1>
-      <p>Uzum · Джанапост · калькулятор партии</p>
+      <p>Uzum · Джанапост · быстрый расчёт партии</p>
     </header>
 
-    <section class="card">
-      <div class="fields">
-        <label>
-          Количество, шт
-          <input id="qty" type="number" inputmode="numeric" min="0" step="1" value="100" />
+    <!-- 1. URL сверху -->
+    <section class="card url-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="link" id="tabLink">По ссылке</button>
+        <button type="button" class="tab" data-tab="manual" id="tabManual">Вручную</button>
+      </div>
+
+      <div id="panelLink" class="tab-panel">
+        <label class="field">
+          <span class="field-label">URL товара</span>
+          <div class="url-row">
+            <input id="productUrl" type="url" placeholder="1688 / Taobao / PDD / JD…" inputmode="url" />
+            <button type="button" class="btn btn-primary" id="fetchMeta">Подтянуть</button>
+          </div>
         </label>
-        <label>
-          Цена продажи, сум
-          <input id="sell" type="number" inputmode="decimal" min="0" step="100" value="45000" />
-        </label>
+        <div class="preview" id="ogPreview">
+          <img id="ogImage" alt="" />
+          <div>
+            <div class="preview-title" id="ogTitle"></div>
+            <div class="preview-hint" id="ogHint"></div>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- Главные поля -->
     <section class="card">
+      <div class="field">
+        <span class="field-label">Количество</span>
+        <div class="qty-row">
+          <div class="input-with-suffix">
+            <input id="qty" type="text" inputmode="numeric" value="100" autocomplete="off" />
+            <span class="suffix">шт</span>
+          </div>
+        </div>
+        <div class="chip-row" id="qtyChips">
+          <button type="button" class="chip" data-qty="50">50</button>
+          <button type="button" class="chip active" data-qty="100">100</button>
+          <button type="button" class="chip" data-qty="300">300</button>
+          <button type="button" class="chip" data-qty="500">500</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 16px">
+        <span class="field-label">Цена продажи</span>
+        <div class="input-with-suffix">
+          <input id="sell" type="text" inputmode="numeric" value="45 000" autocomplete="off" />
+          <span class="suffix">сум</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Пресеты с чипами + сводка -->
+    <section class="card presets-card">
       <button
         type="button"
         class="preset-toggle"
         id="presetToggle"
         aria-expanded="false"
-        aria-controls="presets"
+        aria-controls="presetsBody"
       >
-        <span>Пресеты затрат</span>
+        <span class="preset-toggle-text">
+          <span class="preset-toggle-title">Параметры затрат</span>
+          <span class="preset-toggle-summary" id="presetSummary"></span>
+        </span>
         <span class="chevron" aria-hidden="true">▾</span>
       </button>
-      <div class="presets" id="presets">
-        <label>
-          Закупка, USD
-          <span class="hint">за 1 шт</span>
-          <input id="purchaseUsd" type="number" inputmode="decimal" step="0.01" min="0" />
-        </label>
-        <label>
-          Вес, кг
-          <span class="hint">за 1 шт</span>
-          <input id="weightKg" type="number" inputmode="decimal" step="0.01" min="0" />
-        </label>
-        <label>
-          Джанапост, $/кг
-          <input id="shippingPerKgUsd" type="number" inputmode="decimal" step="0.1" min="0" />
-        </label>
-        <label>
-          Курс USD → UZS
-          <input id="usdToUzs" type="number" inputmode="decimal" step="50" min="0" />
-        </label>
-        <label>
-          Комиссия Uzum, %
-          <input id="commissionPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-        </label>
-        <label>
-          Логистика МП, сум
-          <span class="hint">за ед.</span>
-          <input id="mpLogisticsUzs" type="number" inputmode="decimal" step="100" min="0" />
-        </label>
-        <label>
-          Упаковка, сум
-          <span class="hint">за ед.</span>
-          <input id="packagingUzs" type="number" inputmode="decimal" step="100" min="0" />
-        </label>
-        <label>
-          Возвраты, %
-          <input id="returnsPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-        </label>
-        <label>
-          Налог / прочее, %
-          <input id="taxPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-        </label>
-        <label>
-          Брак, %
-          <input id="defectPct" type="number" inputmode="decimal" step="0.5" min="0" max="95" />
-        </label>
+
+      <div class="presets-body" id="presetsBody">
+        <div class="chip-section">
+          <div class="chip-section-label">Джанапост</div>
+          <div class="chip-row" id="shipChips">
+            <button type="button" class="chip active" data-ship="6.1">Авто $6.1/кг</button>
+            <button type="button" class="chip" data-ship="11">Авиа $11/кг</button>
+          </div>
+        </div>
+        <div class="chip-section">
+          <div class="chip-section-label">Комиссия Uzum</div>
+          <div class="chip-row" id="commissionChips">
+            <button type="button" class="chip" data-commission="8">Электроника 8%</button>
+            <button type="button" class="chip active" data-commission="15">Одежда 15%</button>
+            <button type="button" class="chip" data-commission="20">Косметика 20%</button>
+          </div>
+        </div>
+
+        <div class="presets-grid" id="presets">
+          <label class="field">
+            <span class="field-label">Закупка (USD / шт)</span>
+            <div class="input-with-suffix">
+              <input id="purchaseUsd" type="number" inputmode="decimal" step="0.01" min="0" />
+              <span class="suffix">$</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Вес (кг / шт)</span>
+            <div class="input-with-suffix">
+              <input id="weightKg" type="number" inputmode="decimal" step="0.01" min="0" />
+              <span class="suffix">кг</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Джанапост ($ / кг)</span>
+            <div class="input-with-suffix">
+              <input id="shippingPerKgUsd" type="number" inputmode="decimal" step="0.1" min="0" />
+              <span class="suffix">$</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Курс USD → UZS</span>
+            <div class="input-with-suffix">
+              <input id="usdToUzs" type="number" inputmode="decimal" step="50" min="0" />
+              <span class="suffix">сум</span>
+            </div>
+          </label>
+          <label class="field" data-focus="commission">
+            <span class="field-label">Комиссия Uzum (%)</span>
+            <div class="input-with-suffix">
+              <input id="commissionPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+              <span class="suffix">%</span>
+            </div>
+          </label>
+          <label class="field" data-focus="logistics">
+            <span class="field-label">Логистика МП (сум / ед.)</span>
+            <div class="input-with-suffix">
+              <input id="mpLogisticsUzs" type="number" inputmode="decimal" step="100" min="0" />
+              <span class="suffix">сум</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Упаковка (сум / ед.)</span>
+            <div class="input-with-suffix">
+              <input id="packagingUzs" type="number" inputmode="decimal" step="100" min="0" />
+              <span class="suffix">сум</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Возвраты (%)</span>
+            <div class="input-with-suffix">
+              <input id="returnsPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+              <span class="suffix">%</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Налог / прочее (%)</span>
+            <div class="input-with-suffix">
+              <input id="taxPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+              <span class="suffix">%</span>
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">Брак (%)</span>
+            <div class="input-with-suffix">
+              <input id="defectPct" type="number" inputmode="decimal" step="0.5" min="0" max="95" />
+              <span class="suffix">%</span>
+            </div>
+          </label>
+        </div>
       </div>
     </section>
 
+    <!-- 5. Результаты -->
     <section class="card results" id="results">
       <div class="kpi">
-        <div class="kpi-main">
+        <div class="kpi-main" id="kpiMain">
           <div class="label">Прибыль партии</div>
           <div class="value" id="batchProfit">—</div>
         </div>
@@ -114,59 +203,43 @@
 
       <div class="breakdown">
         <h3>Разбивка на 1 продаваемую ед.</h3>
-        <div class="row">
+        <button type="button" class="row" data-jump="">
           <span class="name">Выручка</span>
           <span class="val" id="revenueUnit">—</span>
-        </div>
-        <div class="row">
-          <span class="name">Landed (закупка + доставка)</span>
+        </button>
+        <button type="button" class="row" data-jump="purchaseUsd">
+          <span class="name">Себестоимость с доставкой</span>
           <span class="val" id="unitLanded">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <button type="button" class="row" data-jump="commissionPct">
           <span class="name">Комиссия</span>
           <span class="val" id="commission">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <button type="button" class="row" data-jump="mpLogisticsUzs">
           <span class="name">Логистика МП</span>
           <span class="val" id="logistics">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <button type="button" class="row" data-jump="packagingUzs">
           <span class="name">Упаковка</span>
           <span class="val" id="packaging">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <button type="button" class="row" data-jump="returnsPct">
           <span class="name">Возвраты</span>
           <span class="val" id="returns">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <button type="button" class="row" data-jump="taxPct">
           <span class="name">Налог</span>
           <span class="val" id="tax">—</span>
-        </div>
-        <div class="row">
+        </button>
+        <div class="row row-static">
           <span class="name">Всего затрат / ед.</span>
           <span class="val" id="unitCosts">—</span>
         </div>
       </div>
       <p class="meta" id="meta"></p>
-    </section>
 
-    <section class="card">
-      <div class="url-block">
-        <label>
-          URL товара (опционально)
-          <div class="url-row">
-            <input id="productUrl" type="url" placeholder="https://…" inputmode="url" />
-            <button type="button" class="btn btn-secondary" id="fetchMeta">Подтянуть</button>
-          </div>
-        </label>
-        <div class="preview" id="ogPreview">
-          <img id="ogImage" alt="" />
-          <div class="title" id="ogTitle"></div>
-        </div>
-      </div>
+      <button type="button" class="btn btn-secondary btn-block" id="copyCalc">Скопировать расчёт</button>
     </section>
-
-    <p class="footer-note">Landed Calc · Telegram Mini App</p>
 
     <script type="module" src="app.js"></script>
   </body>

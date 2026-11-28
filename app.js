@@ -19,7 +19,6 @@ function initTelegram() {
 
   const tp = tg.themeParams || {};
   const root = document.documentElement;
-  // Time2book base is light; only lightly mirror Telegram when client theme is light.
   if (tp.bg_color && isLightHex(tp.bg_color)) {
     root.style.setProperty("--bg", tp.bg_color);
   }
@@ -42,6 +41,9 @@ function initTelegram() {
 }
 
 const els = {
+  tabLink: document.getElementById("tabLink"),
+  tabManual: document.getElementById("tabManual"),
+  panelLink: document.getElementById("panelLink"),
   qty: document.getElementById("qty"),
   sell: document.getElementById("sell"),
   purchaseUsd: document.getElementById("purchaseUsd"),
@@ -54,6 +56,7 @@ const els = {
   returnsPct: document.getElementById("returnsPct"),
   taxPct: document.getElementById("taxPct"),
   defectPct: document.getElementById("defectPct"),
+  kpiMain: document.getElementById("kpiMain"),
   batchProfit: document.getElementById("batchProfit"),
   unitProfit: document.getElementById("unitProfit"),
   margin: document.getElementById("margin"),
@@ -67,13 +70,39 @@ const els = {
   unitCosts: document.getElementById("unitCosts"),
   meta: document.getElementById("meta"),
   presetToggle: document.getElementById("presetToggle"),
-  presets: document.getElementById("presets"),
+  presetsBody: document.getElementById("presetsBody"),
+  presetSummary: document.getElementById("presetSummary"),
   productUrl: document.getElementById("productUrl"),
   fetchMeta: document.getElementById("fetchMeta"),
   ogPreview: document.getElementById("ogPreview"),
   ogImage: document.getElementById("ogImage"),
   ogTitle: document.getElementById("ogTitle"),
+  ogHint: document.getElementById("ogHint"),
+  copyCalc: document.getElementById("copyCalc"),
+  qtyChips: document.getElementById("qtyChips"),
+  shipChips: document.getElementById("shipChips"),
+  commissionChips: document.getElementById("commissionChips"),
 };
+
+let lastResult = null;
+
+function num(v) {
+  if (typeof v === "string") {
+    v = v.replace(/\s/g, "").replace(",", ".");
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function formatGrouped(n) {
+  const abs = Math.round(Math.abs(Number(n) || 0));
+  const formatted = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return n < 0 ? `−${formatted}` : formatted;
+}
+
+function parseGrouped(str) {
+  return num(String(str || "").replace(/[^\d.,\-]/g, ""));
+}
 
 function fillPresets(p = DEFAULT_PRESETS) {
   els.purchaseUsd.value = p.purchaseUsd;
@@ -86,6 +115,9 @@ function fillPresets(p = DEFAULT_PRESETS) {
   els.returnsPct.value = p.returnsRate * 100;
   els.taxPct.value = p.taxRate * 100;
   els.defectPct.value = p.defectRate * 100;
+  syncShipChips();
+  syncCommissionChips();
+  updatePresetSummary();
 }
 
 function readPresets() {
@@ -103,26 +135,41 @@ function readPresets() {
   };
 }
 
-function num(v) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
+function marginTone(marginPct) {
+  if (marginPct < 0) return "tone-danger";
+  if (marginPct < 15) return "tone-warn";
+  return "tone-ok";
 }
 
-function setProfitClass(el, value) {
-  el.classList.remove("positive", "negative");
-  if (value > 0) el.classList.add("positive");
-  else if (value < 0) el.classList.add("negative");
+function applyTone(el, tone) {
+  el.classList.remove("tone-ok", "tone-warn", "tone-danger");
+  el.classList.add(tone);
+}
+
+function updatePresetSummary() {
+  const p = readPresets();
+  const purchase = p.purchaseUsd.toFixed(2).replace(/\.?0+$/, (m) => (m === "." ? "" : m));
+  els.presetSummary.textContent =
+    `Закупка $${purchase} · ${p.weightKg} кг · Комиссия ${(p.commissionRate * 100).toFixed(0)}% · ` +
+    `Джанапост $${p.shippingPerKgUsd}/кг`;
 }
 
 function render() {
-  const result = calculate(els.qty.value, els.sell.value, readPresets());
+  const qty = parseGrouped(els.qty.value);
+  const sell = parseGrouped(els.sell.value);
+  const result = calculate(qty, sell, readPresets());
+  lastResult = result;
+
+  const tone = marginTone(result.marginPct);
 
   els.batchProfit.textContent = formatUzs(result.batchProfitUzs);
   els.unitProfit.textContent = formatUzs(result.unitProfitUzs);
   els.margin.textContent = formatPct(result.marginPct);
-  setProfitClass(els.batchProfit, result.batchProfitUzs);
-  setProfitClass(els.unitProfit, result.unitProfitUzs);
-  setProfitClass(els.margin, result.marginPct);
+
+  applyTone(els.kpiMain, tone);
+  applyTone(els.batchProfit, tone);
+  applyTone(els.unitProfit, tone);
+  applyTone(els.margin, tone);
 
   els.revenueUnit.textContent = formatUzs(result.sellPrice);
   els.unitLanded.textContent = formatUzs(result.unitLandedUzs);
@@ -133,12 +180,14 @@ function render() {
   els.tax.textContent = formatUzs(result.taxUzs);
   els.unitCosts.textContent = formatUzs(result.unitCostsUzs);
 
-  const sellable = result.sellableUnits;
   els.meta.textContent =
-    `Продаваемых ед.: ${sellable.toFixed(1)} из ${result.quantity}` +
+    `Продаваемых ед.: ${result.sellableUnits.toFixed(1)} из ${result.quantity}` +
     ` · выручка партии: ${formatUzs(result.revenueUzs)}` +
     ` · закупка партии: ${formatUzs(result.purchaseBatchUzs)}` +
     ` · доставка партии: ${formatUzs(result.shippingBatchUzs)}`;
+
+  updatePresetSummary();
+  syncQtyChips();
 }
 
 function bindLive() {
@@ -157,19 +206,208 @@ function bindLive() {
     els.defectPct,
   ];
   for (const input of inputs) {
-    input.addEventListener("input", render);
+    input.addEventListener("input", () => {
+      if (input === els.shippingPerKgUsd) syncShipChips();
+      if (input === els.commissionPct) syncCommissionChips();
+      render();
+    });
+  }
+
+  els.sell.addEventListener("blur", () => {
+    const n = parseGrouped(els.sell.value);
+    els.sell.value = formatGrouped(n);
+  });
+
+  els.qty.addEventListener("blur", () => {
+    const n = Math.max(0, Math.floor(parseGrouped(els.qty.value)));
+    els.qty.value = String(n);
+    syncQtyChips();
+  });
+}
+
+function setActiveChip(container, predicate) {
+  if (!container) return;
+  for (const chip of container.querySelectorAll(".chip")) {
+    chip.classList.toggle("active", predicate(chip));
   }
 }
 
+function syncQtyChips() {
+  const q = Math.floor(parseGrouped(els.qty.value));
+  setActiveChip(els.qtyChips, (chip) => Number(chip.dataset.qty) === q);
+}
+
+function syncShipChips() {
+  const v = num(els.shippingPerKgUsd.value);
+  setActiveChip(els.shipChips, (chip) => Math.abs(Number(chip.dataset.ship) - v) < 0.05);
+}
+
+function syncCommissionChips() {
+  const v = num(els.commissionPct.value);
+  setActiveChip(els.commissionChips, (chip) => Math.abs(Number(chip.dataset.commission) - v) < 0.05);
+}
+
+function openPresets() {
+  els.presetsBody.classList.add("open");
+  els.presetToggle.setAttribute("aria-expanded", "true");
+}
+
+function jumpToField(id) {
+  if (!id) return;
+  openPresets();
+  const input = document.getElementById(id);
+  if (!input) return;
+  const field = input.closest(".field");
+  requestAnimationFrame(() => {
+    field?.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus({ preventScroll: true });
+    field?.classList.add("flash");
+    setTimeout(() => field?.classList.remove("flash"), 1200);
+  });
+}
+
+function showToast(text) {
+  let toast = document.querySelector(".toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "toast";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = text;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function buildCopyText(result) {
+  const p = readPresets();
+  return [
+    "Unit Economics · Uzum",
+    `Кол-во: ${result.quantity} шт`,
+    `Цена продажи: ${formatUzs(result.sellPrice)}`,
+    `Прибыль партии: ${formatUzs(result.batchProfitUzs)}`,
+    `Прибыль / ед.: ${formatUzs(result.unitProfitUzs)}`,
+    `Маржа: ${formatPct(result.marginPct)}`,
+    "",
+    "Разбивка / ед.:",
+    `· Себестоимость с доставкой: ${formatUzs(result.unitLandedUzs)}`,
+    `· Комиссия: ${formatUzs(result.commissionUzs)}`,
+    `· Логистика МП: ${formatUzs(result.logisticsUzs)}`,
+    `· Упаковка: ${formatUzs(result.packagingUzs)}`,
+    `· Возвраты: ${formatUzs(result.returnsUzs)}`,
+    `· Налог: ${formatUzs(result.taxUzs)}`,
+    `· Всего затрат: ${formatUzs(result.unitCostsUzs)}`,
+    "",
+    `Параметры: закупка $${p.purchaseUsd} · ${p.weightKg} кг · Джанапост $${p.shippingPerKgUsd}/кг · комиссия ${(p.commissionRate * 100).toFixed(0)}% · курс ${p.usdToUzs}`,
+  ].join("\n");
+}
+
+async function copyCalc() {
+  if (!lastResult) return;
+  const text = buildCopyText(lastResult);
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    if (tg?.HapticFeedback) {
+      try {
+        tg.HapticFeedback.notificationOccurred("success");
+      } catch {
+        /* ignore */
+      }
+    }
+    showToast("Скопировано");
+  } catch {
+    if (tg?.sendData) {
+      tg.sendData(JSON.stringify({ type: "calc", text }));
+      showToast("Отправлено в бот");
+    } else {
+      showToast("Не удалось скопировать");
+    }
+  }
+}
+
+function guessPriceFromMeta(meta) {
+  const candidates = [
+    meta.price,
+    meta.offers?.price,
+    meta.offers?.[0]?.price,
+  ].filter(Boolean);
+
+  for (const raw of candidates) {
+    const n = Number(String(raw).replace(/[^\d.]/g, ""));
+    if (Number.isFinite(n) && n > 0) {
+      // microlink often returns CNY; treat as USD-ish placeholder for purchase
+      return n;
+    }
+  }
+  return null;
+}
+
+function setTab(tab) {
+  const isLink = tab === "link";
+  els.tabLink.classList.toggle("active", isLink);
+  els.tabManual.classList.toggle("active", !isLink);
+  els.panelLink.style.display = isLink ? "" : "none";
+}
+
+/* bindings */
 els.presetToggle.addEventListener("click", () => {
-  const open = els.presets.classList.toggle("open");
+  const open = els.presetsBody.classList.toggle("open");
   els.presetToggle.setAttribute("aria-expanded", String(open));
 });
 
-/** Простой OG-превью через публичный микросервис (best-effort). */
+els.tabLink.addEventListener("click", () => setTab("link"));
+els.tabManual.addEventListener("click", () => setTab("manual"));
+
+els.qtyChips?.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  els.qty.value = chip.dataset.qty;
+  syncQtyChips();
+  render();
+});
+
+els.shipChips?.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  els.shippingPerKgUsd.value = chip.dataset.ship;
+  syncShipChips();
+  openPresets();
+  render();
+});
+
+els.commissionChips?.addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  els.commissionPct.value = chip.dataset.commission;
+  syncCommissionChips();
+  openPresets();
+  render();
+});
+
+document.querySelectorAll(".row[data-jump]").forEach((row) => {
+  row.addEventListener("click", () => {
+    const id = row.getAttribute("data-jump");
+    if (id) jumpToField(id);
+  });
+});
+
+els.copyCalc?.addEventListener("click", copyCalc);
+
 els.fetchMeta.addEventListener("click", async () => {
   const url = (els.productUrl.value || "").trim();
-  if (!url) return;
+  if (!url) {
+    showToast("Вставьте ссылку");
+    return;
+  }
 
   els.fetchMeta.disabled = true;
   els.fetchMeta.textContent = "…";
@@ -183,6 +421,9 @@ els.fetchMeta.addEventListener("click", async () => {
     const image = meta.image?.url || meta.logo?.url || "";
 
     els.ogTitle.textContent = title;
+    if (els.ogHint) {
+      els.ogHint.textContent = "Превью подтянуто · проверьте закупку в параметрах";
+    }
     if (image) {
       els.ogImage.src = image;
       els.ogImage.style.display = "";
@@ -191,8 +432,19 @@ els.fetchMeta.addEventListener("click", async () => {
       els.ogImage.style.display = "none";
     }
     els.ogPreview.classList.add("show");
+
+    const price = guessPriceFromMeta(meta);
+    if (price != null) {
+      // CNY/USD rough: keep as purchase USD placeholder for seller to tweak
+      els.purchaseUsd.value = Number(price.toFixed(2));
+      openPresets();
+      jumpToField("purchaseUsd");
+    }
+
+    render();
   } catch {
     els.ogTitle.textContent = "Не удалось подтянуть превью";
+    if (els.ogHint) els.ogHint.textContent = "Заполните поля вручную";
     els.ogImage.style.display = "none";
     els.ogPreview.classList.add("show");
   } finally {
@@ -203,5 +455,8 @@ els.fetchMeta.addEventListener("click", async () => {
 
 initTelegram();
 fillPresets();
+els.sell.value = formatGrouped(45000);
+els.qty.value = "100";
+setTab("link");
 bindLive();
 render();
