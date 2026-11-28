@@ -1,5 +1,5 @@
-import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129b";
-import { fetchProductPreview } from "./preview.js?v=20261129b";
+import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129c";
+import { fetchProductPreview } from "./preview.js?v=20261129c";
 
 const tg = window.Telegram?.WebApp;
 

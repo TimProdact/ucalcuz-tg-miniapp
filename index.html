@@ -17,7 +17,7 @@
       rel="stylesheet"
     />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="styles.css?v=20261129b" />
+    <link rel="stylesheet" href="styles.css?v=20261129c" />
   </head>
   <body>
     <header>
@@ -94,93 +94,101 @@
       </button>
 
       <div class="presets-body" id="presetsBody">
-        <div class="chip-section">
-          <div class="chip-section-label">Джанапост</div>
+        <div class="preset-block" id="presets">
+          <div class="preset-block-head">Закупка и доставка</div>
           <div class="chip-row" id="shipChips">
             <button type="button" class="chip active" data-ship="6.1">Авто $6.1/кг</button>
             <button type="button" class="chip" data-ship="11">Авиа $11/кг</button>
           </div>
+          <div class="presets-grid">
+            <label class="field">
+              <span class="field-label">Закупка, USD · за 1 шт</span>
+              <div class="input-with-suffix">
+                <input id="purchaseUsd" type="number" inputmode="decimal" step="0.01" min="0" />
+                <span class="suffix">$</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Вес, кг · за 1 шт</span>
+              <div class="input-with-suffix">
+                <input id="weightKg" type="number" inputmode="decimal" step="0.01" min="0" />
+                <span class="suffix">кг</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Джанапост, $/кг</span>
+              <div class="input-with-suffix">
+                <input id="shippingPerKgUsd" type="number" inputmode="decimal" step="0.1" min="0" />
+                <span class="suffix">$</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Курс USD → UZS</span>
+              <div class="input-with-suffix">
+                <input id="usdToUzs" type="number" inputmode="decimal" step="50" min="0" />
+                <span class="suffix">сум</span>
+              </div>
+            </label>
+          </div>
         </div>
-        <div class="chip-section">
-          <div class="chip-section-label">Комиссия Uzum</div>
+
+        <div class="preset-block">
+          <div class="preset-block-head">Маркетплейс Uzum</div>
           <div class="chip-row" id="commissionChips">
             <button type="button" class="chip" data-commission="8">Электроника 8%</button>
             <button type="button" class="chip active" data-commission="15">Одежда 15%</button>
             <button type="button" class="chip" data-commission="20">Косметика 20%</button>
           </div>
+          <div class="presets-grid">
+            <label class="field" data-focus="commission">
+              <span class="field-label">Комиссия Uzum, %</span>
+              <div class="input-with-suffix">
+                <input id="commissionPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+                <span class="suffix">%</span>
+              </div>
+            </label>
+            <label class="field" data-focus="logistics">
+              <span class="field-label">Логистика МП, сум · ед.</span>
+              <div class="input-with-suffix">
+                <input id="mpLogisticsUzs" type="number" inputmode="decimal" step="100" min="0" />
+                <span class="suffix">сум</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Упаковка, сум · ед.</span>
+              <div class="input-with-suffix">
+                <input id="packagingUzs" type="number" inputmode="decimal" step="100" min="0" />
+                <span class="suffix">сум</span>
+              </div>
+            </label>
+          </div>
         </div>
 
-        <div class="presets-grid" id="presets">
-          <label class="field">
-            <span class="field-label">Закупка, USD · за 1 шт</span>
-            <div class="input-with-suffix">
-              <input id="purchaseUsd" type="number" inputmode="decimal" step="0.01" min="0" />
-              <span class="suffix">$</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Вес, кг · за 1 шт</span>
-            <div class="input-with-suffix">
-              <input id="weightKg" type="number" inputmode="decimal" step="0.01" min="0" />
-              <span class="suffix">кг</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Джанапост ($ / кг)</span>
-            <div class="input-with-suffix">
-              <input id="shippingPerKgUsd" type="number" inputmode="decimal" step="0.1" min="0" />
-              <span class="suffix">$</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Курс USD → UZS</span>
-            <div class="input-with-suffix">
-              <input id="usdToUzs" type="number" inputmode="decimal" step="50" min="0" />
-              <span class="suffix">сум</span>
-            </div>
-          </label>
-          <label class="field" data-focus="commission">
-            <span class="field-label">Комиссия Uzum (%)</span>
-            <div class="input-with-suffix">
-              <input id="commissionPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-              <span class="suffix">%</span>
-            </div>
-          </label>
-          <label class="field" data-focus="logistics">
-            <span class="field-label">Логистика МП (сум / ед.)</span>
-            <div class="input-with-suffix">
-              <input id="mpLogisticsUzs" type="number" inputmode="decimal" step="100" min="0" />
-              <span class="suffix">сум</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Упаковка (сум / ед.)</span>
-            <div class="input-with-suffix">
-              <input id="packagingUzs" type="number" inputmode="decimal" step="100" min="0" />
-              <span class="suffix">сум</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Возвраты (%)</span>
-            <div class="input-with-suffix">
-              <input id="returnsPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-              <span class="suffix">%</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Налог / прочее (%)</span>
-            <div class="input-with-suffix">
-              <input id="taxPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
-              <span class="suffix">%</span>
-            </div>
-          </label>
-          <label class="field">
-            <span class="field-label">Брак (%)</span>
-            <div class="input-with-suffix">
-              <input id="defectPct" type="number" inputmode="decimal" step="0.5" min="0" max="95" />
-              <span class="suffix">%</span>
-            </div>
-          </label>
+        <div class="preset-block">
+          <div class="preset-block-head">Риски</div>
+          <div class="presets-grid">
+            <label class="field">
+              <span class="field-label">Возвраты, %</span>
+              <div class="input-with-suffix">
+                <input id="returnsPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+                <span class="suffix">%</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Брак, %</span>
+              <div class="input-with-suffix">
+                <input id="defectPct" type="number" inputmode="decimal" step="0.5" min="0" max="95" />
+                <span class="suffix">%</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-label">Налог / прочее, %</span>
+              <div class="input-with-suffix">
+                <input id="taxPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+                <span class="suffix">%</span>
+              </div>
+            </label>
+          </div>
         </div>
       </div>
     </section>
@@ -242,6 +250,6 @@
       <button type="button" class="btn btn-secondary btn-block" id="copyCalc">Скопировать расчёт</button>
     </section>
 
-    <script type="module" src="app.js?v=20261129b"></script>
+    <script type="module" src="app.js?v=20261129c"></script>
   </body>
 </html>

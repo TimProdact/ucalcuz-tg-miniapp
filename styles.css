@@ -275,12 +275,38 @@ header p {
   display: block;
 }
 
+.preset-block {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.preset-block:first-child {
+  padding-top: 0;
+}
+
+.preset-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.preset-block-head {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.preset-block .chip-row {
+  margin-bottom: 12px;
+}
+
 .presets-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   align-items: end;
-  margin-top: 4px;
 }
 
 .presets-grid .field-label {
