@@ -1,5 +1,5 @@
-import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129c";
-import { fetchProductPreview } from "./preview.js?v=20261129c";
+import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129d";
+import { fetchProductPreview } from "./preview.js?v=20261129d";
 
 const tg = window.Telegram?.WebApp;
 
@@ -152,7 +152,7 @@ function updatePresetSummary() {
   const purchase = Number(p.purchaseUsd.toFixed(2));
   els.presetSummary.textContent =
     `Закупка $${purchase} · ${p.weightKg} кг · Комиссия ${(p.commissionRate * 100).toFixed(0)}% · ` +
-    `Джанапост $${p.shippingPerKgUsd}/кг`;
+    `Доставка $${p.shippingPerKgUsd}/кг`;
 }
 
 function render() {
@@ -299,7 +299,7 @@ function buildCopyText(result) {
     `· Налог: ${formatUzs(result.taxUzs)}`,
     `· Всего затрат: ${formatUzs(result.unitCostsUzs)}`,
     "",
-    `Параметры: закупка $${p.purchaseUsd} · ${p.weightKg} кг · Джанапост $${p.shippingPerKgUsd}/кг · комиссия ${(p.commissionRate * 100).toFixed(0)}% · курс ${p.usdToUzs}`,
+    `Параметры: закупка $${p.purchaseUsd} · ${p.weightKg} кг · доставка $${p.shippingPerKgUsd}/кг · комиссия ${(p.commissionRate * 100).toFixed(0)}% · курс ${p.usdToUzs}`,
   ].join("\n");
 }
 
