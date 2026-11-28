@@ -6,8 +6,15 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fafafa" />
     <title>Landed Calc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -149,7 +156,7 @@
           URL товара (опционально)
           <div class="url-row">
             <input id="productUrl" type="url" placeholder="https://…" inputmode="url" />
-            <button type="button" class="btn btn-ghost" id="fetchMeta">Подтянуть</button>
+            <button type="button" class="btn btn-secondary" id="fetchMeta">Подтянуть</button>
           </div>
         </label>
         <div class="preview" id="ogPreview">

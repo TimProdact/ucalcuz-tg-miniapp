@@ -2,6 +2,16 @@ import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js";
 
 const tg = window.Telegram?.WebApp;
 
+function isLightHex(hex) {
+  if (!hex || typeof hex !== "string") return true;
+  const h = hex.replace("#", "");
+  if (h.length !== 6) return true;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 160;
+}
+
 function initTelegram() {
   if (!tg) return;
   tg.ready();
@@ -9,16 +19,23 @@ function initTelegram() {
 
   const tp = tg.themeParams || {};
   const root = document.documentElement;
-  if (tp.bg_color) root.style.setProperty("--bg", tp.bg_color);
-  if (tp.secondary_bg_color) root.style.setProperty("--bg-elevated", tp.secondary_bg_color);
-  if (tp.text_color) root.style.setProperty("--text", tp.text_color);
-  if (tp.hint_color) root.style.setProperty("--text-muted", tp.hint_color);
-  if (tp.button_color) root.style.setProperty("--accent", tp.button_color);
-  if (tp.section_separator_color) root.style.setProperty("--border", tp.section_separator_color);
+  // Time2book base is light; only lightly mirror Telegram when client theme is light.
+  if (tp.bg_color && isLightHex(tp.bg_color)) {
+    root.style.setProperty("--bg", tp.bg_color);
+  }
+  if (tp.secondary_bg_color && isLightHex(tp.secondary_bg_color)) {
+    root.style.setProperty("--bg-elevated", tp.secondary_bg_color);
+  }
+  if (tp.hint_color && isLightHex(tp.bg_color || "#fafafa")) {
+    root.style.setProperty("--muted", tp.hint_color);
+  }
+  if (tp.section_separator_color && isLightHex(tp.bg_color || "#fafafa")) {
+    root.style.setProperty("--line", tp.section_separator_color);
+  }
 
   try {
-    tg.setHeaderColor(tp.bg_color || "#0f1115");
-    tg.setBackgroundColor(tp.bg_color || "#0f1115");
+    tg.setHeaderColor("#fafafa");
+    tg.setBackgroundColor("#fafafa");
   } catch {
     /* older clients */
   }
