@@ -148,7 +148,7 @@ function applyTone(el, tone) {
 
 function updatePresetSummary() {
   const p = readPresets();
-  const purchase = p.purchaseUsd.toFixed(2).replace(/\.?0+$/, (m) => (m === "." ? "" : m));
+  const purchase = Number(p.purchaseUsd.toFixed(2));
   els.presetSummary.textContent =
     `Закупка $${purchase} · ${p.weightKg} кг · Комиссия ${(p.commissionRate * 100).toFixed(0)}% · ` +
     `Джанапост $${p.shippingPerKgUsd}/кг`;

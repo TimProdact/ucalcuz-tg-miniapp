@@ -72,6 +72,14 @@ header p {
   margin-bottom: 12px;
 }
 
+.card > .field + .field {
+  margin-top: 16px;
+}
+
+.qty-row {
+  display: block;
+}
+
 .tabs {
   display: flex;
   gap: 6px;
