@@ -286,9 +286,12 @@ header p {
 .presets-grid .field-label {
   font-size: 0.75rem;
   color: var(--muted-strong);
-  min-height: 2.4em;
-  display: flex;
-  align-items: flex-end;
+  min-height: 1.25em;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .presets-grid .field.flash .input-with-suffix input {
