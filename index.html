@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <title>Landed Calc</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Unit Economics</h1>
+      <p>Uzum · Джанапост · калькулятор партии</p>
+    </header>
+
+    <section class="card">
+      <div class="fields">
+        <label>
+          Количество, шт
+          <input id="qty" type="number" inputmode="numeric" min="0" step="1" value="100" />
+        </label>
+        <label>
+          Цена продажи, сум
+          <input id="sell" type="number" inputmode="decimal" min="0" step="100" value="45000" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <button
+        type="button"
+        class="preset-toggle"
+        id="presetToggle"
+        aria-expanded="false"
+        aria-controls="presets"
+      >
+        <span>Пресеты затрат</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </button>
+      <div class="presets" id="presets">
+        <label>
+          Закупка, USD
+          <span class="hint">за 1 шт</span>
+          <input id="purchaseUsd" type="number" inputmode="decimal" step="0.01" min="0" />
+        </label>
+        <label>
+          Вес, кг
+          <span class="hint">за 1 шт</span>
+          <input id="weightKg" type="number" inputmode="decimal" step="0.01" min="0" />
+        </label>
+        <label>
+          Джанапост, $/кг
+          <input id="shippingPerKgUsd" type="number" inputmode="decimal" step="0.1" min="0" />
+        </label>
+        <label>
+          Курс USD → UZS
+          <input id="usdToUzs" type="number" inputmode="decimal" step="50" min="0" />
+        </label>
+        <label>
+          Комиссия Uzum, %
+          <input id="commissionPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+        </label>
+        <label>
+          Логистика МП, сум
+          <span class="hint">за ед.</span>
+          <input id="mpLogisticsUzs" type="number" inputmode="decimal" step="100" min="0" />
+        </label>
+        <label>
+          Упаковка, сум
+          <span class="hint">за ед.</span>
+          <input id="packagingUzs" type="number" inputmode="decimal" step="100" min="0" />
+        </label>
+        <label>
+          Возвраты, %
+          <input id="returnsPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+        </label>
+        <label>
+          Налог / прочее, %
+          <input id="taxPct" type="number" inputmode="decimal" step="0.5" min="0" max="100" />
+        </label>
+        <label>
+          Брак, %
+          <input id="defectPct" type="number" inputmode="decimal" step="0.5" min="0" max="95" />
+        </label>
+      </div>
+    </section>
+
+    <section class="card results" id="results">
+      <div class="kpi">
+        <div class="kpi-main">
+          <div class="label">Прибыль партии</div>
+          <div class="value" id="batchProfit">—</div>
+        </div>
+        <div class="kpi-item">
+          <div class="label">Прибыль / ед.</div>
+          <div class="value" id="unitProfit">—</div>
+        </div>
+        <div class="kpi-item">
+          <div class="label">Маржа</div>
+          <div class="value" id="margin">—</div>
+        </div>
+      </div>
+
+      <div class="breakdown">
+        <h3>Разбивка на 1 продаваемую ед.</h3>
+        <div class="row">
+          <span class="name">Выручка</span>
+          <span class="val" id="revenueUnit">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Landed (закупка + доставка)</span>
+          <span class="val" id="unitLanded">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Комиссия</span>
+          <span class="val" id="commission">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Логистика МП</span>
+          <span class="val" id="logistics">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Упаковка</span>
+          <span class="val" id="packaging">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Возвраты</span>
+          <span class="val" id="returns">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Налог</span>
+          <span class="val" id="tax">—</span>
+        </div>
+        <div class="row">
+          <span class="name">Всего затрат / ед.</span>
+          <span class="val" id="unitCosts">—</span>
+        </div>
+      </div>
+      <p class="meta" id="meta"></p>
+    </section>
+
+    <section class="card">
+      <div class="url-block">
+        <label>
+          URL товара (опционально)
+          <div class="url-row">
+            <input id="productUrl" type="url" placeholder="https://…" inputmode="url" />
+            <button type="button" class="btn btn-ghost" id="fetchMeta">Подтянуть</button>
+          </div>
+        </label>
+        <div class="preview" id="ogPreview">
+          <img id="ogImage" alt="" />
+          <div class="title" id="ogTitle"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">Landed Calc · Telegram Mini App</p>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
