@@ -265,14 +265,19 @@ header p {
 }
 
 .presets-body {
-  display: none;
+  display: none !important;
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
-.presets-body.open {
-  display: block;
+.presets-body.open,
+.presets-body:not([hidden]) {
+  display: block !important;
+}
+
+.presets-body[hidden] {
+  display: none !important;
 }
 
 .preset-block {

@@ -1,5 +1,5 @@
-import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129d";
-import { fetchProductPreview } from "./preview.js?v=20261129d";
+import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js?v=20261129e";
+import { fetchProductPreview } from "./preview.js?v=20261129e";
 
 const tg = window.Telegram?.WebApp;
 
@@ -248,9 +248,26 @@ function syncCommissionChips() {
   setActiveChip(els.commissionChips, (chip) => Math.abs(Number(chip.dataset.commission) - v) < 0.05);
 }
 
+function setPresetsOpen(open) {
+  if (!els.presetsBody || !els.presetToggle) return;
+  els.presetsBody.classList.toggle("open", open);
+  if (open) {
+    els.presetsBody.removeAttribute("hidden");
+    els.presetsBody.style.display = "block";
+  } else {
+    els.presetsBody.setAttribute("hidden", "");
+    els.presetsBody.style.display = "none";
+  }
+  els.presetToggle.setAttribute("aria-expanded", String(open));
+}
+
 function openPresets() {
-  els.presetsBody.classList.add("open");
-  els.presetToggle.setAttribute("aria-expanded", "true");
+  setPresetsOpen(true);
+}
+
+function togglePresets() {
+  const open = els.presetToggle.getAttribute("aria-expanded") !== "true";
+  setPresetsOpen(open);
 }
 
 function jumpToField(id) {
@@ -373,10 +390,14 @@ function setTab(tab) {
 }
 
 /* bindings */
-els.presetToggle.addEventListener("click", () => {
-  const open = els.presetsBody.classList.toggle("open");
-  els.presetToggle.setAttribute("aria-expanded", String(open));
+els.presetToggle?.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  togglePresets();
 });
+
+// Start collapsed (Telegram WebView sometimes ignores CSS-only hide)
+setPresetsOpen(false);
 
 els.tabLink.addEventListener("click", () => setTab("link"));
 els.tabManual.addEventListener("click", () => setTab("manual"));
