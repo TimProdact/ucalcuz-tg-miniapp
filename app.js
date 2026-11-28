@@ -1,4 +1,5 @@
 import { DEFAULT_PRESETS, calculate, formatUzs, formatPct } from "./calc.js";
+import { fetchProductPreview } from "./preview.js";
 
 const tg = window.Telegram?.WebApp;
 
@@ -334,21 +335,20 @@ async function copyCalc() {
   }
 }
 
-function guessPriceFromMeta(meta) {
-  const candidates = [
-    meta.price,
-    meta.offers?.price,
-    meta.offers?.[0]?.price,
-  ].filter(Boolean);
-
-  for (const raw of candidates) {
-    const n = Number(String(raw).replace(/[^\d.]/g, ""));
-    if (Number.isFinite(n) && n > 0) {
-      // microlink often returns CNY; treat as USD-ish placeholder for purchase
-      return n;
-    }
+function showPreview({ title, image, hint }) {
+  els.ogTitle.textContent = title || "Товар";
+  if (els.ogHint) els.ogHint.textContent = hint || "";
+  if (image) {
+    els.ogImage.src = image;
+    els.ogImage.style.display = "";
+    els.ogImage.onerror = () => {
+      els.ogImage.style.display = "none";
+    };
+  } else {
+    els.ogImage.removeAttribute("src");
+    els.ogImage.style.display = "none";
   }
-  return null;
+  els.ogPreview.classList.add("show");
 }
 
 function setTab(tab) {
@@ -412,41 +412,24 @@ els.fetchMeta.addEventListener("click", async () => {
   els.fetchMeta.disabled = true;
   els.fetchMeta.textContent = "…";
   try {
-    const api = `https://api.microlink.io/?url=${encodeURIComponent(url)}`;
-    const res = await fetch(api);
-    if (!res.ok) throw new Error("fetch failed");
-    const data = await res.json();
-    const meta = data?.data || {};
-    const title = meta.title || meta.publisher || url;
-    const image = meta.image?.url || meta.logo?.url || "";
+    const preview = await fetchProductPreview(url);
+    showPreview(preview);
 
-    els.ogTitle.textContent = title;
-    if (els.ogHint) {
-      els.ogHint.textContent = "Превью подтянуто · проверьте закупку в параметрах";
-    }
-    if (image) {
-      els.ogImage.src = image;
-      els.ogImage.style.display = "";
-    } else {
-      els.ogImage.removeAttribute("src");
-      els.ogImage.style.display = "none";
-    }
-    els.ogPreview.classList.add("show");
-
-    const price = guessPriceFromMeta(meta);
-    if (price != null) {
-      // CNY/USD rough: keep as purchase USD placeholder for seller to tweak
-      els.purchaseUsd.value = Number(price.toFixed(2));
+    if (preview.price != null) {
+      els.purchaseUsd.value = Number(preview.price.toFixed(2));
       openPresets();
       jumpToField("purchaseUsd");
     }
 
     render();
+    showToast(preview.platform ? `${preview.platform}: превью готово` : "Превью готово");
   } catch {
-    els.ogTitle.textContent = "Не удалось подтянуть превью";
-    if (els.ogHint) els.ogHint.textContent = "Заполните поля вручную";
-    els.ogImage.style.display = "none";
-    els.ogPreview.classList.add("show");
+    showPreview({
+      title: "Не удалось подтянуть превью",
+      image: "",
+      hint: "Заполните поля вручную",
+    });
+    showToast("Превью недоступно");
   } finally {
     els.fetchMeta.disabled = false;
     els.fetchMeta.textContent = "Подтянуть";
